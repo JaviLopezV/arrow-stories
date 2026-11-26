@@ -1,162 +1,137 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { StoryTranslation } from "@/content/stories";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Locale } from "@/i18n/messages";
+import type { Narrator } from "@/lib/book-audio";
 
-type Playback = "idle" | "playing" | "paused" | "unsupported" | "error";
-
-function* speechChunks(text: string) {
-  // Short utterances avoid browser limits on long passages.
-  for (const [chunk] of text.matchAll(/\S[\s\S]{0,219}(?=\s|$)|\S{1,220}/gu)) {
-    yield chunk;
-  }
-}
-
-function* bookChunks(book: StoryTranslation, firstPage?: number) {
-  if (firstPage === undefined) yield* speechChunks(book.title);
-  let chapter = firstPage === undefined ? book.title : undefined;
-  for (const page of book.pages.slice((firstPage ?? 1) - 1)) {
-    if (page.chapter !== chapter) {
-      chapter = page.chapter;
-      yield* speechChunks(chapter);
-    }
-    for (const paragraph of page.paragraphs) {
-      yield* speechChunks(paragraph);
-    }
-  }
-}
-
-function voicesFor(speech: SpeechSynthesis, locale: Locale) {
-  return speech
-    .getVoices()
-    .filter((voice) => voice.lang.toLowerCase().split(/[-_]/)[0] === locale);
-}
+type Playback = "idle" | "loading" | "playing" | "paused" | "error";
 
 export default function BookAudio({
-  book,
+  slug,
   contentLocale,
   page,
+  pageCount,
 }: {
-  book: StoryTranslation;
+  slug: string;
   contentLocale: Locale;
   page: number;
+  pageCount: number;
 }) {
   const { t } = useLanguage();
+  const [voice, setVoice] = useState<Narrator>("male");
   const [playback, setPlayback] = useState<Playback>("idle");
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const voiceSelect = useRef<HTMLSelectElement>(null);
-  const current = useRef<SpeechSynthesisUtterance | null>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const playingPage = useRef<number | null>(null);
+  const playAttempt = useRef(0);
 
-  function cancelSpeech() {
-    if (!current.current) return;
-    current.current = null;
-    window.speechSynthesis.cancel();
-  }
-
-  useEffect(() => {
-    function stopOnPageHide() {
-      cancelSpeech();
-      setPlayback("idle");
-    }
-    window.addEventListener("pagehide", stopOnPageHide);
-    return () => {
-      window.removeEventListener("pagehide", stopOnPageHide);
-      cancelSpeech();
-    };
+  const unload = useCallback((player: HTMLAudioElement) => {
+    playingPage.current = null;
+    playAttempt.current++;
+    player.removeAttribute("src");
+    player.load();
   }, []);
 
   useEffect(() => {
-    const speech = window.speechSynthesis;
-    if (!speech) return;
-    function refreshVoices() {
-      setVoices(voicesFor(speech, contentLocale));
-    }
-    speech.addEventListener("voiceschanged", refreshVoices);
-    refreshVoices();
-    return () => speech.removeEventListener("voiceschanged", refreshVoices);
-  }, [contentLocale]);
+    const player = audio.current;
+    if (!player) return;
+
+    const stopOnPageHide = () => {
+      unload(player);
+      setPlayback("idle");
+    };
+
+    window.addEventListener("pagehide", stopOnPageHide);
+    return () => {
+      window.removeEventListener("pagehide", stopOnPageHide);
+      unload(player);
+    };
+  }, [unload]);
+
+  function stop() {
+    const player = audio.current;
+    if (!player) return;
+    unload(player);
+    setPlayback("idle");
+  }
+
+  function play(player: HTMLAudioElement) {
+    const attempt = ++playAttempt.current;
+    setPlayback("loading");
+    void player.play().then(
+      () => {
+        if (attempt === playAttempt.current) setPlayback("playing");
+      },
+      () => {
+        if (attempt === playAttempt.current) setPlayback("error");
+      },
+    );
+  }
+
+  function playPage(number: number, start = false) {
+    const player = audio.current;
+    if (!player) return;
+    const params = new URLSearchParams({
+      lang: contentLocale,
+      voice,
+      page: String(number),
+    });
+    if (start) params.set("start", "1");
+    playingPage.current = number;
+    player.src = `/api/books/${encodeURIComponent(slug)}/audio/?${params}`;
+    play(player);
+  }
+
+  function playNextPage() {
+    const number = playingPage.current;
+    if (number === null) return;
+    if (number < pageCount) playPage(number + 1);
+    else stop();
+  }
 
   function togglePause() {
-    if (!current.current) return;
-    const speech = window.speechSynthesis;
+    const player = audio.current;
+    if (!player) return;
     if (playback === "paused") {
-      speech.resume();
-      setPlayback("playing");
+      play(player);
     } else {
-      speech.pause();
+      playAttempt.current++;
+      player.pause();
       setPlayback("paused");
     }
   }
 
-  function startPlayback(firstPage?: number) {
-    const speech = window.speechSynthesis;
-    if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
-      setPlayback("unsupported");
-      return;
-    }
-    cancelSpeech();
-    const chunks = bookChunks(book, firstPage);
-
-    function speakNext() {
-      const next = chunks.next();
-      if (next.done) {
-        current.current = null;
-        setPlayback("idle");
-        return;
-      }
-      const available = voicesFor(speech, contentLocale);
-      const voice =
-        available.find(
-          (item) => item.voiceURI === voiceSelect.current?.value,
-        ) ??
-        available.find((item) => item.default) ??
-        available[0];
-      const utterance = new SpeechSynthesisUtterance(next.value);
-      utterance.lang = voice?.lang ?? contentLocale;
-      if (voice) utterance.voice = voice;
-      utterance.onend = () => {
-        if (current.current === utterance) speakNext();
-      };
-      utterance.onerror = () => {
-        if (current.current !== utterance) return;
-        current.current = null;
-        setPlayback("error");
-      };
-      current.current = utterance;
-      speech.speak(utterance);
-    }
-
-    if (speech.paused) speech.resume();
-    setPlayback("playing");
-    speakNext();
-  }
-
-  const active = playback === "playing" || playback === "paused";
+  const active = ["loading", "playing", "paused"].includes(playback);
   return (
     <div className="book-audio">
+      <audio
+        ref={audio}
+        preload="none"
+        onEnded={playNextPage}
+        onError={(event) => {
+          if (playingPage.current !== null && event.currentTarget.error) {
+            setPlayback("error");
+          }
+        }}
+      />
       <div className="reader-settings">
-        <button type="button" onClick={() => startPlayback()}>
+        <button type="button" onClick={() => playPage(1)}>
           {t.audioPlay}
         </button>
-        <button type="button" onClick={() => startPlayback(page)}>
+        <button type="button" onClick={() => playPage(page, true)}>
           {t.audioFromPage} {page}
         </button>
         <label>
           {t.audioVoice}
           <select
-            ref={voiceSelect}
-            defaultValue=""
-            disabled={!voices.length}
-            aria-describedby="audio-privacy"
+            value={voice}
+            disabled={active}
+            onChange={(event) =>
+              setVoice(event.target.value === "female" ? "female" : "male")
+            }
           >
-            <option value="">{t.audioDefaultVoice}</option>
-            {voices.map((voice) => (
-              <option key={voice.voiceURI} value={voice.voiceURI}>
-                {voice.name} ({voice.lang})
-              </option>
-            ))}
+            <option value="male">{t.audioMale}</option>
+            <option value="female">{t.audioFemale}</option>
           </select>
         </label>
         {active && (
@@ -164,23 +139,14 @@ export default function BookAudio({
             <button type="button" onClick={togglePause}>
               {playback === "paused" ? t.audioResume : t.audioPause}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                cancelSpeech();
-                setPlayback("idle");
-              }}
-            >
+            <button type="button" onClick={stop}>
               {t.audioStop}
             </button>
           </>
         )}
       </div>
-      <p id="audio-privacy" className="book-audio-privacy">
-        {t.audioPrivacy}
-      </p>
       <div role="status">
-        {playback === "unsupported" && t.audioUnsupported}
+        {playback === "loading" && t.audioLoading}
         {playback === "error" && t.audioError}
       </div>
     </div>

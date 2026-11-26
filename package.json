@@ -9,9 +9,11 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "audio:install": "node scripts/install-piper.mjs",
     "migrate:content": "node scripts/migrate-content.mjs"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@neondatabase/serverless": "^1.2.1",
     "@vercel/blob": "^2.9.0",
     "next": "^15.5.24",

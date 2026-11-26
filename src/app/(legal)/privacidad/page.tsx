@@ -44,14 +44,9 @@ export default function PrivacyPolicy() {
       </ul>
       <h2>Lectura en voz alta</h2>
       <p>
-        Al activar la lectura en voz alta, el lector entrega fragmentos del
-        libro al servicio de síntesis de voz del navegador o del dispositivo. Si
-        se usa una voz local, el texto se procesa en tu dispositivo. Si se usa
-        una voz remota, el navegador o el dispositivo puede enviar esos
-        fragmentos al proveedor de la voz para generar el audio. El proveedor
-        depende de la voz y de la configuración de tu navegador o dispositivo,
-        también cuando eliges la opción automática. Consulta la política de
-        privacidad de ese proveedor para conocer cómo trata la información.
+        Al activar la lectura en voz alta, el servidor de Lumbre convierte el
+        texto del libro en audio con un motor de síntesis instalado en la
+        aplicación y envía el resultado a tu navegador.
       </p>
       <h2>Alojamiento y revisión editorial</h2>
       <p>
