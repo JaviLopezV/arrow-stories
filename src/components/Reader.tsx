@@ -166,8 +166,7 @@ export default function Reader({ story: source }: { story: Story }) {
         )}
         <BookAudio
           key={`${story.slug}:${locale}`}
-          slug={story.slug}
-          pageCount={story.pages.length}
+          book={story}
           contentLocale={story.contentLocale}
           page={visiblePage}
         />

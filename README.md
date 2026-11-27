@@ -17,9 +17,7 @@ Los cuentos de partida se definen en `src/content/built-in-stories.ts` y sus tex
 
 El lector permite anterior/siguiente, flechas, selector de página, tema claro/oscuro y tamaño de letra. El progreso se guarda en localStorage con una clave por historia, únicamente en ese navegador. Las preferencias visuales duran la sesión del lector. El contenido original está empaquetado en la web; cada importación desde `/admin` añade un libro independiente.
 
-En el lector puedes escuchar un libro completo o empezar en la página abierta y elegir una voz de hombre o de mujer. El servidor genera MP3 por página con Piper en castellano, catalán e inglés, sin credenciales externas.
-
-Ejecuta `npm run audio:install` una vez en el proyecto. Requiere Python 3.9 o posterior y descarga cinco modelos (unos 300 MB en total) a `.piper/models`. En producción, ejecuta este paso en el servidor Node.js que alojará la aplicación. El entorno Python y los modelos deben estar disponibles en tiempo de ejecución. Puedes indicar otras rutas con `PIPER_PYTHON` y `PIPER_MODELS_DIRECTORY`. La configuración de Vercel Functions descrita más abajo no incluye este entorno y los modelos.
+En el lector puedes escuchar un libro completo o empezar en la página abierta y elegir una voz de hombre o de mujer. Piper genera el audio en el dispositivo con WebAssembly. Vercel sirve el lector y el runtime de ONNX, que se prepara automáticamente con `npm run build`. La primera escucha con cada voz requiere descargar su modelo desde Hugging Face y los archivos del sintetizador desde jsDelivr. Si el navegador permite almacenamiento local, el modelo queda guardado para futuras escuchas.
 
 Los modelos y sus atribuciones se documentan en el [catálogo de voces de Piper](https://huggingface.co/rhasspy/piper-voices).
 

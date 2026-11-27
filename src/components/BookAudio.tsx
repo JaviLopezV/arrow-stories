@@ -3,20 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Locale } from "@/i18n/messages";
-import type { Narrator } from "@/lib/book-audio";
+import type { StoryTranslation } from "@/content/stories";
+import { narrationText, voices, type Narrator } from "@/lib/book-audio";
 
 type Playback = "idle" | "loading" | "playing" | "paused" | "error";
 
 export default function BookAudio({
-  slug,
+  book,
   contentLocale,
   page,
-  pageCount,
 }: {
-  slug: string;
+  book: StoryTranslation;
   contentLocale: Locale;
   page: number;
-  pageCount: number;
 }) {
   const { t } = useLanguage();
   const [voice, setVoice] = useState<Narrator>("male");
@@ -24,13 +23,29 @@ export default function BookAudio({
   const audio = useRef<HTMLAudioElement>(null);
   const playingPage = useRef<number | null>(null);
   const playAttempt = useRef(0);
+  const audioUrl = useRef<string | null>(null);
+  const engine = useRef<{ worker: Worker; voiceId: string } | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const unload = useCallback((player: HTMLAudioElement) => {
-    playingPage.current = null;
-    playAttempt.current++;
-    player.removeAttribute("src");
-    player.load();
+  const closeEngine = useCallback(() => {
+    if (timeout.current !== null) clearTimeout(timeout.current);
+    timeout.current = null;
+    engine.current?.worker.terminate();
+    engine.current = null;
   }, []);
+
+  const unload = useCallback(
+    (player: HTMLAudioElement) => {
+      playingPage.current = null;
+      playAttempt.current++;
+      player.removeAttribute("src");
+      player.load();
+      if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
+      audioUrl.current = null;
+      if (timeout.current !== null) closeEngine();
+    },
+    [closeEngine],
+  );
 
   useEffect(() => {
     const player = audio.current;
@@ -45,8 +60,9 @@ export default function BookAudio({
     return () => {
       window.removeEventListener("pagehide", stopOnPageHide);
       unload(player);
+      closeEngine();
     };
-  }, [unload]);
+  }, [closeEngine, unload]);
 
   function stop() {
     const player = audio.current;
@@ -62,8 +78,10 @@ export default function BookAudio({
       () => {
         if (attempt === playAttempt.current) setPlayback("playing");
       },
-      () => {
-        if (attempt === playAttempt.current) setPlayback("error");
+      (error: DOMException) => {
+        if (attempt === playAttempt.current) {
+          setPlayback(error.name === "NotAllowedError" ? "paused" : "error");
+        }
       },
     );
   }
@@ -71,21 +89,49 @@ export default function BookAudio({
   function playPage(number: number, start = false) {
     const player = audio.current;
     if (!player) return;
-    const params = new URLSearchParams({
-      lang: contentLocale,
-      voice,
-      page: String(number),
-    });
-    if (start) params.set("start", "1");
+    unload(player);
+    const voiceId = voices[contentLocale][voice];
+    if (engine.current?.voiceId !== voiceId) closeEngine();
     playingPage.current = number;
-    player.src = `/api/books/${encodeURIComponent(slug)}/audio/?${params}`;
-    play(player);
+    setPlayback("loading");
+    const attempt = playAttempt.current;
+
+    function fail() {
+      if (attempt !== playAttempt.current) return;
+      closeEngine();
+      setPlayback("error");
+    }
+
+    try {
+      const worker =
+        engine.current?.worker ??
+        new Worker(new URL("../lib/piper.worker.ts", import.meta.url));
+      engine.current = { worker, voiceId };
+      worker.onerror = fail;
+      worker.onmessageerror = fail;
+      worker.onmessage = (event: MessageEvent<Blob | null>) => {
+        if (attempt !== playAttempt.current) return;
+        if (timeout.current !== null) clearTimeout(timeout.current);
+        timeout.current = null;
+        if (!event.data?.size) {
+          fail();
+          return;
+        }
+        audioUrl.current = URL.createObjectURL(event.data);
+        player.src = audioUrl.current;
+        play(player);
+      };
+      timeout.current = setTimeout(fail, 180_000);
+      worker.postMessage({ text: narrationText(book, number, start), voiceId });
+    } catch {
+      fail();
+    }
   }
 
   function playNextPage() {
     const number = playingPage.current;
     if (number === null) return;
-    if (number < pageCount) playPage(number + 1);
+    if (number < book.pages.length) playPage(number + 1);
     else stop();
   }
 
@@ -136,7 +182,11 @@ export default function BookAudio({
         </label>
         {active && (
           <>
-            <button type="button" onClick={togglePause}>
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={playback === "loading"}
+            >
               {playback === "paused" ? t.audioResume : t.audioPause}
             </button>
             <button type="button" onClick={stop}>

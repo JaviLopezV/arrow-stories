@@ -3,17 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-piper.mjs",
+    "prebuild": "node scripts/prepare-piper.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audio:install": "node scripts/install-piper.mjs",
     "migrate:content": "node scripts/migrate-content.mjs"
   },
   "dependencies": {
-    "@breezystack/lamejs": "^1.2.7",
+    "@mintplex-labs/piper-tts-web": "^1.0.5",
     "@neondatabase/serverless": "^1.2.1",
     "@vercel/blob": "^2.9.0",
     "next": "^15.5.24",

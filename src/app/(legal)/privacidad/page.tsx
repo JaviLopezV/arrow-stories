@@ -44,9 +44,10 @@ export default function PrivacyPolicy() {
       </ul>
       <h2>Lectura en voz alta</h2>
       <p>
-        Al activar la lectura en voz alta, el servidor de Lumbre convierte el
-        texto del libro en audio con un motor de síntesis instalado en la
-        aplicación y envía el resultado a tu navegador.
+        Al activar la lectura en voz alta, tu dispositivo descarga el modelo de
+        voz desde Hugging Face y los archivos del sintetizador desde jsDelivr.
+        El texto se convierte en audio en tu dispositivo. El modelo puede
+        guardarse en el almacenamiento del navegador para futuras escuchas.
       </p>
       <h2>Alojamiento y revisión editorial</h2>
       <p>

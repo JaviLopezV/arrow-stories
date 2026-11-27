@@ -8,3 +8,5 @@ out
 data/
 
 .piper/
+
+/public/piper/
