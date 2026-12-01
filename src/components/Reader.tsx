@@ -16,7 +16,7 @@ export default function Reader({ story: source }: { story: Story }) {
   const story = localizeStory(published, locale);
   const downloadUrl = `/api/books/${story.slug}/download/?lang=${story.contentLocale}`;
   useEffect(() => {
-    document.title = `${story.title} · Lumbre`;
+    document.title = `${story.title} · Arrow Stories`;
   }, [story.title]);
   const [page, setPage] = useState(1);
   const [ready, setReady] = useState(false);

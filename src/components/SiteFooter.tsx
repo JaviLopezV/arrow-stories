@@ -42,12 +42,12 @@ export default function SiteFooter({ year }: { year: number }) {
   return (
     <footer className="site-footer">
       <Link className="brand" href="/">
-        ◒ lumbre.
+        ◒ Arrow Stories
       </Link>
       <span>{t.footer}</span>
       <div className="site-footer-details">
         <small>
-          © {year} {siteOwner.name} · Lumbre
+          © {year} {siteOwner.name} · Arrow Stories
         </small>
         <nav aria-label={navigation}>
           <Link href="/aviso-legal">{notice}</Link>

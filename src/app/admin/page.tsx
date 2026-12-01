@@ -128,7 +128,7 @@ export default function Admin() {
     <main className="admin-page book-workspace">
       <Link href="/">← Volver a la biblioteca</Link>
       <header className="workspace-heading">
-        <p className="eyebrow">LUMBRE · ADMINISTRACIÓN</p>
+        <p className="eyebrow">ARROW STORIES · ADMINISTRACIÓN</p>
         <h1>Gestionar la biblioteca</h1>
         <p>
           Edita los libros del catálogo o revisa los cuentos enviados por los

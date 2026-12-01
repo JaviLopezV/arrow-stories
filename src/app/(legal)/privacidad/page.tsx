@@ -9,8 +9,9 @@ export default function PrivacyPolicy() {
       <h1>Política de privacidad</h1>
       <p>
         {siteOwner.name} es el responsable del tratamiento de los datos
-        personales en Lumbre. Puedes contactar en {siteOwner.address} o por
-        correo en <a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a>.
+        personales en Arrow Stories. Puedes contactar en {siteOwner.address} o
+        por correo en{" "}
+        <a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a>.
       </p>
       <h2>Datos, finalidades y bases jurídicas</h2>
       <ul>

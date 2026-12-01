@@ -14,7 +14,7 @@ import { LanguageSwitcher, useLanguage } from "@/i18n/LanguageProvider";
 export default function Catalog({ books }: { books: Story[] }) {
   const { locale, t } = useLanguage();
   useEffect(() => {
-    document.title = `Lumbre · ${t.waiting}`;
+    document.title = `Arrow Stories · ${t.waiting}`;
   }, [t.waiting]);
   const [lastReadSlug, setLastReadSlug] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
@@ -107,7 +107,7 @@ export default function Catalog({ books }: { books: Story[] }) {
     <>
       <header className="header">
         <Link className="brand" href="/" aria-label={t.home}>
-          <span>◒</span> lumbre.
+          <span>◒</span> Arrow Stories
         </Link>
         <nav aria-label={t.navigation}>
           <a className="active" href="#biblioteca">

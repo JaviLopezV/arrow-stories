@@ -25,15 +25,15 @@ export default function SubmissionTerms() {
       </p>
       <h2>Revisión y publicación</h2>
       <p>
-        Al enviar la obra, autorizas a Lumbre a almacenarla y revisarla. Con la
-        aprobación del editor, autorizas a Lumbre a reproducir y poner a
-        disposición del público la obra y las versiones lingüísticas que envíes
-        para lectura gratuita en la biblioteca, incluida la lectura en voz alta
-        mediante la síntesis de voz del navegador. También autorizas a Lumbre a
-        generar y ofrecer copias gratuitas del texto en TXT y PDF para descarga
-        y lectura sin conexión, con el nombre de autor o seudónimo indicado en
-        el envío. Si adjuntas una portada, autorizas a Lumbre a mostrarla en la
-        biblioteca.
+        Al enviar la obra, autorizas a Arrow Stories a almacenarla y revisarla.
+        Con la aprobación del editor, autorizas a Arrow Stories a reproducir y
+        poner a disposición del público la obra y las versiones lingüísticas que
+        envíes para lectura gratuita en la biblioteca, incluida la lectura en
+        voz alta mediante la síntesis de voz del navegador. También autorizas a
+        Arrow Stories a generar y ofrecer copias gratuitas del texto en TXT y
+        PDF para descarga y lectura sin conexión, con el nombre de autor o
+        seudónimo indicado en el envío. Si adjuntas una portada, autorizas a
+        Arrow Stories a mostrarla en la biblioteca.
       </p>
       <p>
         La autorización es gratuita y no exclusiva y tiene alcance mundial
@@ -53,7 +53,7 @@ export default function SubmissionTerms() {
         publicación escribiendo a{" "}
         <a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a> con su
         título, el nombre de autor y, si ya está publicada, su URL. Con la
-        retirada pública, Lumbre deja de ofrecer la obra para lectura y
+        retirada pública, Arrow Stories deja de ofrecer la obra para lectura y
         descarga. Las copias que los lectores ya hayan guardado permanecen en
         sus dispositivos.
       </p>

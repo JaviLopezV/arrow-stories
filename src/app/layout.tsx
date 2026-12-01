@@ -4,8 +4,8 @@ import SiteFooter from "@/components/SiteFooter";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 export const metadata: Metadata = {
   title: {
-    default: "Lumbre · Historias para quedarse",
-    template: "%s · Lumbre",
+    default: "Arrow Stories · Historias para quedarse",
+    template: "%s · Arrow Stories",
   },
   description:
     "Un refugio para los que se pierden entre páginas. Cuentos y relatos abiertos, sin registro.",

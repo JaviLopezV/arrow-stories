@@ -9,11 +9,11 @@ export default function SubmitBook() {
     <main className="admin-page book-workspace">
       <Link href="/">← Volver a la biblioteca</Link>
       <header className="workspace-heading">
-        <p className="eyebrow">LUMBRE · ENVÍO DE LIBROS</p>
+        <p className="eyebrow">ARROW STORIES · ENVÍO DE LIBROS</p>
         <h1>Enviar un libro</h1>
         <p>
-          Comparte un cuento con los lectores de Lumbre. Puedes revisar cómo
-          quedará antes de enviarlo.
+          Comparte un cuento con los lectores de Arrow Stories. Puedes revisar
+          cómo quedará antes de enviarlo.
         </p>
       </header>
       {submitted ? (

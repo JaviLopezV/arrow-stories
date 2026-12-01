@@ -1,4 +1,4 @@
-# Lumbre · Arrow Stories
+# Arrow Stories
 
 Biblioteca de historias con Next.js 15, React 19 y TypeScript. Sigue App Router, estructura `src/`, alias `@/*`, tipado estricto y scripts de los otros proyectos Arrow. CSS adaptable y arte SVG local.
 
@@ -27,7 +27,7 @@ Ilustración del bosque y portadas creadas con SVG/CSS locales; sin fuentes ni i
 
 El selector de la cabecera y del lector permite cambiar entre castellano (`es`), catalán (`ca`) e inglés (`en`). La preferencia se guarda en este navegador. Traducciones de interfaz: `src/i18n/messages.ts`.
 
-Cada historia almacena su contenido en `translations.es`, `translations.ca` y `translations.en`. Cada traducción contiene `title` y `pages` (con `number`, `chapter` y `paragraphs`). Cada libro importado incluye su idioma original (`originalLocale`). Si una traducción no existe, el lector muestra el idioma original con un aviso explícito; para los libros anteriores se utiliza castellano. Los tres cuentos incluyen el original castellano, una traducción catalana preparada para Lumbre con ayuda de traducción automática y la versión inglesa de [Arthur Livingston (1922)](https://www.gutenberg.org/ebooks/46051). Las tres versiones tienen el mismo número de páginas y se han alineado por pasajes para conservar la posición al cambiar de idioma.
+Cada historia almacena su contenido en `translations.es`, `translations.ca` y `translations.en`. Cada traducción contiene `title` y `pages` (con `number`, `chapter` y `paragraphs`). Cada libro importado incluye su idioma original (`originalLocale`). Si una traducción no existe, el lector muestra el idioma original con un aviso explícito; para los libros anteriores se utiliza castellano. Los tres cuentos incluyen el original castellano, una traducción catalana preparada para Arrow Stories con ayuda de traducción automática y la versión inglesa de [Arthur Livingston (1922)](https://www.gutenberg.org/ebooks/46051). Las tres versiones tienen el mismo número de páginas y se han alineado por pasajes para conservar la posición al cambiar de idioma.
 
 El cambio de idioma conserva el número de página. Mantén alineadas las páginas entre traducciones; si una versión tiene menos páginas, el lector limita el número a la última disponible. El progreso continúa vinculado a la historia, sin duplicarse por idioma. Las rutas son estables. No hay traducción automática. Las importaciones de cada idioma pueden tener distinta paginación.
 

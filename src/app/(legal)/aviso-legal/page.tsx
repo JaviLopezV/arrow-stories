@@ -7,7 +7,7 @@ export default function LegalNotice() {
   return (
     <article>
       <h1>Aviso legal</h1>
-      <h2>Titular de Lumbre</h2>
+      <h2>Titular de Arrow Stories</h2>
       <dl>
         <dt>Titular</dt>
         <dd>{siteOwner.name}</dd>
@@ -22,10 +22,10 @@ export default function LegalNotice() {
       </dl>
       <h2>Uso de la biblioteca</h2>
       <p>
-        Lumbre es una biblioteca digital de acceso gratuito. Se puede leer sin
-        abrir una cuenta y proponer obras mediante el formulario de envío. El
-        acceso, el envío de contenidos y el uso del sitio deben respetar la ley
-        y los derechos de otras personas.
+        Arrow Stories es una biblioteca digital de acceso gratuito. Se puede
+        leer sin abrir una cuenta y proponer obras mediante el formulario de
+        envío. El acceso, el envío de contenidos y el uso del sitio deben
+        respetar la ley y los derechos de otras personas.
       </p>
       <h2>Propiedad intelectual</h2>
       <p>
