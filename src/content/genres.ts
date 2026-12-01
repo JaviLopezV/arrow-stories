@@ -6,17 +6,17 @@ export const genreCover = {
   adventure: "forest",
   scienceFiction: "moon",
   horror: "forest",
-  thriller: "city",
+  thriller: "searchlight",
   historicalFiction: "summer",
   comedy: "summer",
   childrens: "forest",
   youngAdult: "moon",
   poetry: "moon",
   biography: "summer",
-  essay: "city",
-  nonfiction: "city",
-  historyAndPolitics: "city",
-  scienceAndTechnology: "city",
+  essay: "ink",
+  nonfiction: "contours",
+  historyAndPolitics: "columns",
+  scienceAndTechnology: "circuit",
 } as const;
 
 export type Genre = keyof typeof genreCover;

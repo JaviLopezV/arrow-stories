@@ -463,6 +463,53 @@ p {
     0 100%
   );
 }
+.searchlight {
+  background:
+    linear-gradient(0deg, #1b1018, transparent 80%),
+    conic-gradient(
+      from 209deg at 78% 12%,
+      transparent 0deg 5deg,
+      #ee866a 7deg 26deg,
+      transparent 28deg
+    ),
+    linear-gradient(155deg, #612d40, #211620);
+}
+.ink {
+  background:
+    linear-gradient(0deg, #302116, transparent 90%),
+    repeating-linear-gradient(-12deg, transparent 0 15px, #4b2d2466 15px 16px),
+    linear-gradient(135deg, #704a35, #d3a776);
+}
+.contours {
+  background:
+    linear-gradient(0deg, #142c2b, transparent 85%),
+    repeating-radial-gradient(
+      ellipse at 72% 21%,
+      #c3d39e75 0 1px,
+      transparent 2px 13px
+    ),
+    linear-gradient(145deg, #284a42, #789570);
+}
+.columns {
+  background:
+    linear-gradient(0deg, #262435, transparent 95%),
+    repeating-linear-gradient(
+      90deg,
+      #36354b 0 12%,
+      #77758b 12%,
+      #b8acb4 16%,
+      #605b74 20%
+    );
+}
+.circuit {
+  background:
+    linear-gradient(0deg, #101b37, transparent 90%),
+    radial-gradient(circle at center, #a6f5f2 0 2px, transparent 3px) 0 0 / 32px
+      32px,
+    repeating-linear-gradient(90deg, transparent 0 15px, #82d5e863 16px 17px),
+    repeating-linear-gradient(0deg, transparent 0 15px, #82d5e863 16px 17px),
+    linear-gradient(145deg, #1a3055, #34778d);
+}
 .moon {
   background:
     radial-gradient(circle at 64% 27%, #ddc8b0 0 10%, transparent 10.4%),
