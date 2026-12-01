@@ -32,15 +32,21 @@ export function useLanguage() {
   const context = useContext(LanguageContext);
   return { ...context, t: messages[context.locale] };
 }
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  value,
+  onChange,
+}: {
+  value?: Locale;
+  onChange?: (locale: Locale) => void;
+} = {}) {
   const { locale, setLocale, t } = useLanguage();
   return (
     <label className="language-switcher">
       <span aria-hidden="true">◎</span>
       <select
         aria-label={t.language}
-        value={locale}
-        onChange={(e) => setLocale(e.target.value as Locale)}
+        value={value ?? locale}
+        onChange={(e) => (onChange ?? setLocale)(e.target.value as Locale)}
       >
         {Object.entries(languages).map(([code, name]) => (
           <option value={code} key={code}>

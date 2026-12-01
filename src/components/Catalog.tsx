@@ -11,6 +11,10 @@ import {
   localizeStory,
 } from "@/content/stories";
 import { LanguageSwitcher, useLanguage } from "@/i18n/LanguageProvider";
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 export default function Catalog({ books }: { books: CatalogStory[] }) {
   const { locale, t } = useLanguage();
   useEffect(() => {
@@ -54,7 +58,9 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
       setProgress(0);
     }
   }, [story?.slug, story?.pageCount]);
-  const selectedGenre = useSearchParams().get("genre");
+  const searchParams = useSearchParams();
+  const selectedGenre = searchParams.get("genre");
+  const browseAll = searchParams.get("view") === "books";
   const booksByGenre = new Map<string, CatalogStory[]>();
   for (const book of books) {
     const category = booksByGenre.get(book.genre);
@@ -74,27 +80,30 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
   const authors = [...new Set(scope.map((book) => book.author))].sort((a, b) =>
     a.localeCompare(b, locale),
   );
-  const titleQuery = query.trim().toLocaleLowerCase(locale);
-  const showBooks = Boolean(
-    category || author || contentLanguage !== "all" || titleQuery,
+  const terms = normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+  const hasFilters = Boolean(
+    author || contentLanguage !== "all" || terms.length,
   );
+  const showBooks = Boolean(category || browseAll || hasFilters);
   const visibleBooks = showBooks
-    ? scope
-        .filter(
-          (book) =>
-            (author === "" || book.author === author) &&
-            (contentLanguage === "all" ||
-              Boolean(book.translations[contentLanguage])),
-        )
-        .map((book) =>
-          localizeStory(
-            book,
-            contentLanguage === "all" ? locale : contentLanguage,
-          ),
-        )
-        .filter((book) =>
-          book.title.toLocaleLowerCase(locale).includes(titleQuery),
-        )
+    ? scope.flatMap((book) => {
+        if (author && book.author !== author) return [];
+        const preferred = localizeStory(
+          book,
+          contentLanguage === "all" ? locale : contentLanguage,
+        );
+        const availableLocales =
+          contentLanguage === "all"
+            ? [preferred.contentLocale, ...(Object.keys(languages) as Locale[])]
+            : [contentLanguage];
+        const matchingLocale = availableLocales.find((language) => {
+          const translation = book.translations[language];
+          if (!translation) return false;
+          const text = normalizeSearch(`${translation.title} ${book.author}`);
+          return terms.every((term) => text.includes(term));
+        });
+        return matchingLocale ? [localizeStory(book, matchingLocale)] : [];
+      })
     : [];
 
   function resetSearch() {
@@ -113,9 +122,8 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
           <a className="active" href="#biblioteca">
             {t.explore}
           </a>
-          <a href="#sobre">{t.project} ↗</a>
+          <a href="#sobre">{t.project}</a>
         </nav>
-        <span className="header-note">{t.headerNote}</span>
         <LanguageSwitcher />
       </header>
       <main>
@@ -124,13 +132,12 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
             <div className="hero-art" />
             <div className="hero-shade" />
             <div className="hero-content">
-              <p className="eyebrow">
-                ● &nbsp; {lastRead ? t.lastRead : t.featured}
-              </p>
-              {story.collection && (
-                <p className="hero-kicker">{story.collection}</p>
-              )}
+              <p className="eyebrow">{lastRead ? t.lastRead : t.featured}</p>
               <h1 lang={story.contentLocale}>{story.title}</h1>
+              <p className="hero-kicker">
+                {story.author}
+                {story.collection && ` · ${story.collection}`}
+              </p>
               <div className="metadata">
                 <span>
                   {isGenre(story.genre) ? t[story.genre] : story.genre}
@@ -148,43 +155,39 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
               </div>
               <div className="hero-actions">
                 <Link className="button primary" href={`/leer/${story.slug}`}>
-                  ▸ &nbsp; {lastRead || progress ? t.continue : t.start}
-                  <span>↗</span>
+                  {lastRead || progress ? t.continue : t.start}
                 </Link>
                 <a className="text-button" href="#biblioteca">
-                  {t.exploreLibrary} ↓
+                  {t.exploreLibrary}
                 </a>
               </div>
-              <p className="hero-footnote">{t.footnote}</p>
-            </div>
-            <div className="hero-caption">
-              <span>{t.authorLabel}</span>
-              <strong>{story.author}</strong>
             </div>
           </section>
         )}
         <section id="biblioteca" className="library">
           <div className="section-heading">
             <div>
-              <p className="eyebrow muted">{t.escape}</p>
+              <p className="eyebrow">{t.library}</p>
               <h2>
                 {t.waiting}
                 <span>.</span>
               </h2>
             </div>
-            <span className="library-count">
-              {t.library} &nbsp; {String(books.length).padStart(2, "0")}
+            <span className="catalog-total">
+              {books.length.toLocaleString(locale)}{" "}
+              {books.length === 1 ? t.book : t.books}
             </span>
           </div>
-          {category && (
-            <div className="library-category-heading">
-              <Link href="/#biblioteca" onClick={resetSearch}>
-                <span aria-hidden="true">←</span> {t.allGenres}
-              </Link>
-              <h3>{category.label}</h3>
-            </div>
-          )}
           <div className="library-toolbar">
+            <label className="catalog-search">
+              <span>{t.search}</span>
+              <input
+                type="search"
+                placeholder={t.searchPlaceholder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
             <div className="library-search-controls">
               <label className="library-language">
                 {t.filterAuthor}
@@ -216,16 +219,37 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
                   ))}
                 </select>
               </label>
-              <label className="search">
-                <span>⌕</span>
-                <input
-                  aria-label={t.search}
-                  placeholder={t.searchPlaceholder}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
             </div>
+          </div>
+          <div className="library-results">
+            <nav aria-label={t.library}>
+              <Link
+                href="/#biblioteca"
+                aria-current={!category && !browseAll ? "page" : undefined}
+                onClick={resetSearch}
+              >
+                {t.allGenres}
+              </Link>
+              <Link
+                href="/?view=books#biblioteca"
+                aria-current={browseAll && !category ? "page" : undefined}
+                onClick={resetSearch}
+              >
+                {t.allBooks}
+              </Link>
+            </nav>
+            {category && <h3>{category.label}</h3>}
+            {showBooks && (
+              <span role="status" aria-atomic="true">
+                {visibleBooks.length.toLocaleString(locale)}{" "}
+                {visibleBooks.length === 1 ? t.book : t.books}
+              </span>
+            )}
+            {hasFilters && (
+              <button type="button" onClick={resetSearch}>
+                {t.clearFilters}
+              </button>
+            )}
           </div>
           {showBooks ? (
             <div className="story-grid">
@@ -238,7 +262,7 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
               {categories.map(({ genre, label, count }) => (
                 <li key={genre}>
                   <Link
-                    className={`genre-card ${isGenre(genre) ? genreCover[genre] : ""}`}
+                    className="genre-card"
                     href={`/?${new URLSearchParams({ genre })}#biblioteca`}
                   >
                     <span className="genre-card-copy">
@@ -248,9 +272,10 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
                         {count === 1 ? t.book : t.books}
                       </span>
                     </span>
-                    <span className="genre-card-arrow" aria-hidden="true">
-                      →
-                    </span>
+                    <span
+                      className={`genre-art ${isGenre(genre) ? genreCover[genre] : ""}`}
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}
@@ -262,8 +287,7 @@ export default function Catalog({ books }: { books: CatalogStory[] }) {
             </p>
           )}
           <div className="library-bottom">
-            <span>{t.rhythm}</span>
-            <a href="#">{t.top} ↑</a>
+            <a href="#">{t.top}</a>
           </div>
         </section>
         <section id="sobre" className="about">
@@ -306,16 +330,22 @@ function BookCard({
   const art = genre ? genreCover[genre] : "";
   const genreLabel = genre ? t[genre] : book.genre;
   return (
-    <Link href={`/leer/${book.slug}`} className="story-card">
-      <div className={`cover ${art} ${book.cover ? "uploaded-cover" : ""}`}>
+    <Link
+      href={`/leer/${book.slug}/?lang=${book.contentLocale}`}
+      className="story-card"
+    >
+      <div
+        aria-hidden="true"
+        className={`cover ${art} ${book.cover ? "uploaded-cover" : ""}`}
+      >
         {book.cover && <img src={book.cover} alt="" loading="lazy" />}
-        <span className="cover-tag">{t.available}</span>
         <div className="cover-type">
           <small>{book.author}</small>
-          <h3>{book.title}</h3>
-          <span>{genreLabel}</span>
+          <span className="cover-title" lang={book.contentLocale}>
+            {book.title}
+          </span>
+          <span className="cover-genre">{genreLabel}</span>
         </div>
-        <span className="cover-arrow">↗</span>
         {progress > 0 && (
           <div
             className="cover-progress"
@@ -332,7 +362,7 @@ function BookCard({
           {book.pageCount} {t.pages}
         </span>
       </div>
-      <h3>{book.title}</h3>
+      <h3 lang={book.contentLocale}>{book.title}</h3>
       <p>{progress ? `${t.resumePage} ${progress}` : book.author}</p>
     </Link>
   );

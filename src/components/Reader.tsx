@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import BookAudio from "./BookAudio";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -9,11 +10,19 @@ import {
   localizeStory,
 } from "@/content/stories";
 import { LanguageSwitcher, useLanguage } from "@/i18n/LanguageProvider";
-import { languages } from "@/i18n/messages";
+import { languages, type Locale } from "@/i18n/messages";
+
+const preferencesKey = "lumbre-reader-preferences";
+
 export default function Reader({ story: source }: { story: Story }) {
-  const { locale, t } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
+  const requestedLanguage = useSearchParams().get("lang");
+  const readingLocale =
+    requestedLanguage && Object.hasOwn(languages, requestedLanguage)
+      ? (requestedLanguage as Locale)
+      : locale;
   const published = source;
-  const story = localizeStory(published, locale);
+  const story = localizeStory(published, readingLocale);
   const downloadUrl = `/api/books/${story.slug}/download/?lang=${story.contentLocale}`;
   useEffect(() => {
     document.title = `${story.title} · Arrow Stories`;
@@ -22,6 +31,23 @@ export default function Reader({ story: source }: { story: Story }) {
   const [ready, setReady] = useState(false);
   const [dark, setDark] = useState(true);
   const [size, setSize] = useState(19);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferencesKey) ?? "null");
+      if (typeof saved?.dark === "boolean") setDark(saved.dark);
+      if (Number.isInteger(saved?.size) && saved.size >= 16 && saved.size <= 26)
+        setSize(saved.size);
+    } catch {}
+    setPreferencesReady(true);
+  }, []);
+  useEffect(() => {
+    if (!preferencesReady) return;
+    try {
+      localStorage.setItem(preferencesKey, JSON.stringify({ dark, size }));
+    } catch {}
+  }, [dark, size, preferencesReady]);
+
   const chapterIndex = useRef<HTMLDialogElement>(null);
   const chapters = story.pages.filter(
     (entry, index) =>
@@ -51,9 +77,14 @@ export default function Reader({ story: source }: { story: Story }) {
     const handler = (e: KeyboardEvent) => {
       if (
         chapterIndex.current?.open ||
-        (e.target as HTMLElement).matches(
-          "input,select,textarea,[contenteditable=true]",
-        )
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.matches("input,select,textarea")))
       )
         return;
       if (e.key === "ArrowRight") {
@@ -79,7 +110,7 @@ export default function Reader({ story: source }: { story: Story }) {
   return (
     <main className={`reader ${dark ? "reader-dark" : ""}`}>
       <header className="reader-header">
-        <Link href="/">← {t.library}</Link>
+        <Link href="/#biblioteca">← {t.library}</Link>
         <span className="reader-title">{story.title}</span>
         <div className="reader-settings">
           <button
@@ -94,7 +125,16 @@ export default function Reader({ story: source }: { story: Story }) {
           >
             {t.chapterIndex}
           </button>
-          <LanguageSwitcher />
+          <LanguageSwitcher
+            value={readingLocale}
+            onChange={(next) => {
+              setLocale(next);
+              if (!requestedLanguage) return;
+              const url = new URL(window.location.href);
+              url.searchParams.delete("lang");
+              window.history.replaceState(null, "", url);
+            }}
+          />
           <button
             aria-label={t.smaller}
             disabled={size <= 16}
@@ -152,20 +192,21 @@ export default function Reader({ story: source }: { story: Story }) {
       </dialog>
       <div
         className="reading-progress"
-        style={{ width: `${(page / story.pages.length) * 100}%` }}
+        aria-hidden="true"
+        style={{ width: `${(visiblePage / story.pages.length) * 100}%` }}
       />
       <article
         className="reading-page"
         lang={story.contentLocale}
-        style={{ fontSize: size }}
+        style={{ fontSize: `${size / 16}rem` }}
       >
-        {story.contentLocale !== locale && (
+        {story.contentLocale !== readingLocale && (
           <p className="translation-notice" role="status">
             {t.fallback} {languages[story.contentLocale]}.
           </p>
         )}
         <BookAudio
-          key={`${story.slug}:${locale}`}
+          key={`${story.slug}:${story.contentLocale}`}
           book={story}
           contentLocale={story.contentLocale}
           page={visiblePage}
