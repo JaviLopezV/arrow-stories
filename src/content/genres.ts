@@ -16,6 +16,7 @@ export const genreCover = {
   essay: "city",
   nonfiction: "city",
   historyAndPolitics: "city",
+  scienceAndTechnology: "city",
 } as const;
 
 export type Genre = keyof typeof genreCover;
