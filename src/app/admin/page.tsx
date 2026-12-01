@@ -352,7 +352,10 @@ export default function Admin() {
       )}
       {section === "requests" && story && current && (
         <section className="admin-panel">
-          <h2>{story.title}</h2>
+          <h2>
+            {story.title}
+            {story.adultOnly && " · +18"}
+          </h2>
           {story.cover && (
             <img
               className="cover-preview"

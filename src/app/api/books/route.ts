@@ -66,6 +66,7 @@ async function writeBook(
   let title: string,
     author: string,
     genre: string,
+    adultOnly: boolean,
     locale: Locale,
     content: StoryTranslation | undefined,
     cover: string | undefined;
@@ -123,6 +124,9 @@ async function writeBook(
       throw new Error("Falta el texto del libro.");
     cover =
       body.cover === undefined ? existing?.cover : validateCover(body.cover);
+    if (body.adultOnly !== undefined && typeof body.adultOnly !== "boolean")
+      throw new Error("La clasificación +18 no es válida.");
+    adultOnly = body.adultOnly ?? existing?.adultOnly ?? false;
     title = body.title.trim();
     author = body.author.trim();
     genre = body.genre;
@@ -194,6 +198,7 @@ async function writeBook(
         title,
         author,
         genre,
+        adultOnly,
         originalLocale: locale,
         translations,
         cover,
@@ -224,6 +229,7 @@ async function writeBook(
       title,
       author,
       genre,
+      adultOnly,
       cover,
       originalLocale: locale,
       translations: { ...submittedTranslations, [locale]: content },

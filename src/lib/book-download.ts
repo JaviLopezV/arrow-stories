@@ -1,6 +1,6 @@
-import type { localizeStory } from "@/content/stories";
+import type { localizeStory, StoryTranslation } from "@/content/stories";
 
-type Book = ReturnType<typeof localizeStory>;
+type Book = ReturnType<typeof localizeStory<StoryTranslation>>;
 
 function bookSections(book: Book) {
   const sections = [{ heading: book.title, paragraphs: [book.author] }];

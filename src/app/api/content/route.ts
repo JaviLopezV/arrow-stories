@@ -1,10 +1,11 @@
+import { hasAdultReadingConsent } from "@/lib/adult-reading";
 import { NextRequest, NextResponse } from "next/server";
 import { authorized, sameOrigin } from "@/lib/admin-auth";
 import { getStory } from "@/content/built-in-stories";
 import { languages, type Locale } from "@/i18n/messages";
 import { parseTxt, MAX_TXT_BYTES } from "@/lib/import-txt";
 import {
-  bookStatus,
+  getStoredStory,
   publish,
   readPublished,
   restore,
@@ -25,10 +26,13 @@ export async function GET(request: NextRequest) {
       { error: "Libro o idioma no válido." },
       { status: 400 },
     );
-  const content =
-    (await bookStatus(selected.slug)) === "active"
-      ? await readPublished(selected.slug, selected.locale)
-      : null;
+  const story = await getStoredStory(selected.slug);
+  const canRead =
+    story &&
+    (!story.adultOnly || (await hasAdultReadingConsent(selected.slug)));
+  const content = canRead
+    ? await readPublished(selected.slug, selected.locale)
+    : null;
   return NextResponse.json(
     { content },
     { headers: { "Cache-Control": "no-store" } },

@@ -1,3 +1,4 @@
+import { hasAdultReadingConsent } from "@/lib/adult-reading";
 import { localizeStory } from "@/content/stories";
 import { getStoredStory } from "@/lib/content-store";
 import { bookAsText } from "@/lib/book-download";
@@ -15,6 +16,13 @@ export async function GET(
   const { slug } = await params;
   const source = await getStoredStory(slug);
   if (!source) return new Response(null, { status: 404 });
+
+  if (source.adultOnly && !(await hasAdultReadingConsent(slug))) {
+    return new Response(null, {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
 
   const lang = searchParams.get("lang");
   const locale =

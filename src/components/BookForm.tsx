@@ -26,6 +26,7 @@ export default function BookForm({
 }) {
   const [title, setTitle] = useState(book?.title ?? "");
   const [author, setAuthor] = useState(book?.author ?? "");
+  const [adultOnly, setAdultOnly] = useState(book?.adultOnly ?? false);
   const [genre, setGenre] = useState(book?.genre ?? "fantasy");
   const [locale, setLocale] = useState<Locale>(book?.originalLocale ?? "es");
   const [cover, setCover] = useState(book?.cover ?? "");
@@ -155,6 +156,7 @@ export default function BookForm({
             title,
             author,
             genre,
+            adultOnly,
             locale,
             text: usesLanguageUploads ? undefined : upload?.text,
             texts: usesLanguageUploads
@@ -255,6 +257,14 @@ export default function BookForm({
                   </select>
                 </label>
               </div>
+              <label className="book-multi-option">
+                <input
+                  type="checkbox"
+                  checked={adultOnly}
+                  onChange={(e) => setAdultOnly(e.target.checked)}
+                />
+                Solo para personas de 18 años o más (+18)
+              </label>
               {!book && (
                 <label className="book-multi-option">
                   <input

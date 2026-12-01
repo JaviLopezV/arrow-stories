@@ -10,13 +10,23 @@ export type Story = {
   title: string;
   genre: string;
   author: string;
+  adultOnly?: boolean;
   cover?: string;
   source?: string;
   collection?: string;
   originalLocale?: Locale;
   translations: Partial<Record<Locale, StoryTranslation>>;
 };
-export function localizeStory(story: Story, locale: Locale) {
+export type CatalogStory = Omit<Story, "translations"> & {
+  translations: Partial<Record<Locale, { title: string; pageCount: number }>>;
+};
+
+export function localizeStory<T extends { title: string }>(
+  story: Omit<Story, "translations"> & {
+    translations: Partial<Record<Locale, T>>;
+  },
+  locale: Locale,
+) {
   const contentLocale = story.translations[locale]
     ? locale
     : (story.originalLocale ?? "es");

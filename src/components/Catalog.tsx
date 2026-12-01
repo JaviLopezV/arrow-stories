@@ -5,13 +5,13 @@ import { genreCover, isGenre } from "@/content/genres";
 import { languages, type Locale } from "@/i18n/messages";
 import { useEffect, useState } from "react";
 import {
-  type Story,
+  type CatalogStory,
   progressKey,
   lastReadKey,
   localizeStory,
 } from "@/content/stories";
 import { LanguageSwitcher, useLanguage } from "@/i18n/LanguageProvider";
-export default function Catalog({ books }: { books: Story[] }) {
+export default function Catalog({ books }: { books: CatalogStory[] }) {
   const { locale, t } = useLanguage();
   useEffect(() => {
     document.title = `Arrow Stories · ${t.waiting}`;
@@ -48,14 +48,14 @@ export default function Catalog({ books }: { books: Story[] }) {
     try {
       const n = Number(localStorage.getItem(progressKey(story.slug)));
       setProgress(
-        Number.isInteger(n) && n >= 1 && n <= story.pages.length ? n : 0,
+        Number.isInteger(n) && n >= 1 && n <= story.pageCount ? n : 0,
       );
     } catch {
       setProgress(0);
     }
-  }, [story?.slug, story?.pages.length]);
+  }, [story?.slug, story?.pageCount]);
   const selectedGenre = useSearchParams().get("genre");
-  const booksByGenre = new Map<string, Story[]>();
+  const booksByGenre = new Map<string, CatalogStory[]>();
   for (const book of books) {
     const category = booksByGenre.get(book.genre);
     if (category) category.push(book);
@@ -136,9 +136,15 @@ export default function Catalog({ books }: { books: Story[] }) {
                   {isGenre(story.genre) ? t[story.genre] : story.genre}
                 </span>
                 <i />
-                {story.pages.length} {t.pages}
+                {story.pageCount} {t.pages}
                 <i />
                 {t.free}
+                {story.adultOnly && (
+                  <>
+                    <i />
+                    +18
+                  </>
+                )}
               </div>
               <div className="hero-actions">
                 <Link className="button primary" href={`/leer/${story.slug}`}>
@@ -277,7 +283,11 @@ export default function Catalog({ books }: { books: Story[] }) {
   );
 }
 
-function BookCard({ book }: { book: ReturnType<typeof localizeStory> }) {
+function BookCard({
+  book,
+}: {
+  book: ReturnType<typeof localizeStory<{ title: string; pageCount: number }>>;
+}) {
   const { t } = useLanguage();
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -285,13 +295,13 @@ function BookCard({ book }: { book: ReturnType<typeof localizeStory> }) {
       const value = Number(localStorage.getItem(progressKey(book.slug)));
       setProgress(
         Number.isInteger(value) && value >= 1
-          ? Math.min(value, book.pages.length)
+          ? Math.min(value, book.pageCount)
           : 0,
       );
     } catch {
       setProgress(0);
     }
-  }, [book.slug, book.pages.length]);
+  }, [book.slug, book.pageCount]);
   const genre = isGenre(book.genre) ? book.genre : undefined;
   const art = genre ? genreCover[genre] : "";
   const genreLabel = genre ? t[genre] : book.genre;
@@ -309,14 +319,17 @@ function BookCard({ book }: { book: ReturnType<typeof localizeStory> }) {
         {progress > 0 && (
           <div
             className="cover-progress"
-            style={{ width: `${(progress / book.pages.length) * 100}%` }}
+            style={{ width: `${(progress / book.pageCount) * 100}%` }}
           />
         )}
       </div>
       <div className="card-meta">
-        <span>{genreLabel}</span>
         <span>
-          {book.pages.length} {t.pages}
+          {genreLabel}
+          {book.adultOnly && " · +18"}
+        </span>
+        <span>
+          {book.pageCount} {t.pages}
         </span>
       </div>
       <h3>{book.title}</h3>

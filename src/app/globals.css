@@ -1524,3 +1524,15 @@ p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.adult-reading form label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.adult-reading form label input {
+  flex: none;
+  accent-color: #35483a;
+}

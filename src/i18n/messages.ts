@@ -6,6 +6,10 @@ export const languages = {
 export type Locale = keyof typeof languages;
 export const messages = {
   es: {
+    adultReadingNotice: "Este libro es para personas de 18 años o más.",
+    adultReadingConsent:
+      "Confirmo que tengo 18 años o más y que leo este libro bajo mi propia responsabilidad.",
+    adultReadingContinue: "Entrar a leer",
     authorLabel: "AUTOR",
     sourceLabel: "Fuente del texto",
     language: "Idioma",
@@ -114,6 +118,10 @@ export const messages = {
     closeChapterIndex: "Cerrar índice",
   },
   ca: {
+    adultReadingNotice: "Aquest llibre és per a persones de 18 anys o més.",
+    adultReadingConsent:
+      "Confirmo que tinc 18 anys o més i que llegeixo aquest llibre sota la meva responsabilitat.",
+    adultReadingContinue: "Entrar a llegir",
     authorLabel: "AUTOR",
     sourceLabel: "Font del text",
     language: "Idioma",
@@ -222,6 +230,10 @@ export const messages = {
     closeChapterIndex: "Tanca l’índex",
   },
   en: {
+    adultReadingNotice: "This book is for readers aged 18 or older.",
+    adultReadingConsent:
+      "I confirm that I am 18 or older and accept responsibility for choosing to read this book.",
+    adultReadingContinue: "Open book",
     authorLabel: "AUTHOR",
     sourceLabel: "Text source",
     language: "Language",
